@@ -109,7 +109,9 @@ function section(title, sites) {
 }
 
 function render() {
-  const folders = [...data?.folders ?? []].sort(byName);
+  // folders hidden on the computer are not shown on the phone
+  const folders = (data?.folders ?? []).filter(f => !f.hidden)
+    .map(f => ({ ...f, sub: (f.sub ?? []).filter(c => !c.hidden) })).sort(byName);
   const open = folders.find(f => f.name === chosen) ?? folders[0];
   const words = $('search').value.toLowerCase().split(/\s+/).filter(Boolean);
   $('folders').replaceChildren(...folders.map(folder => {
