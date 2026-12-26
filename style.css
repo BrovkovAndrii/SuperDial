@@ -1,0 +1,22 @@
+/* SuperDial for the phone: follows the light or dark theme of the system */
+:root { color-scheme: light dark; --bg: #f4f5f9; --card: #fff; --text: #1d1f24; --muted: #6b7080; --line: #dfe2ea; --accent: #bcdc1e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15171b; --card: #1f2228; --text: #e9ebf0; --muted: #969cab; --line: #30343d; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px system-ui, sans-serif; }
+header { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg); }
+h1 { flex: 1; margin: 0; font-size: 20px; }
+h1 b { color: var(--accent); }
+button, input { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 14px; }
+button.active { background: var(--accent); border-color: var(--accent); color: #1d1f24; }
+input { width: 100%; }
+nav { display: flex; gap: 6px; width: 100%; overflow-x: auto; scrollbar-width: none; }
+nav button { flex: none; }
+main { padding: 0 12px; }
+h2 { margin: 18px 2px 8px; font-size: 15px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 10px 4px 8px; color: inherit; text-decoration: none; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--tint, var(--card)) 14%, var(--card)); }
+.tile.off { opacity: .45; }
+.pic img, .letter { width: 44px; height: 44px; border-radius: 10px; object-fit: contain; }
+.letter { display: grid; place-items: center; color: #fff; font-size: 22px; font-weight: 700; }
+.name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+#status, .empty { padding: 16px 12px; text-align: center; color: var(--muted); font-size: 12px; }

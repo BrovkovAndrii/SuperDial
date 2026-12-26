@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1d22">
+<title>SuperDial</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon192.png">
+<link rel="stylesheet" href="style.css">
+<body>
+<header>
+  <h1>Super<b>Dial</b></h1>
+  <button id="icons" title="Load site icons through Google (sends site names to Google)">Icons</button>
+  <button id="refresh" title="Sign in if needed and read the links from Google Drive">Sign in</button>
+  <input id="search" type="search" placeholder="Search all links" aria-label="Search" autocomplete="off" title="Search titles and addresses">
+  <nav id="folders"></nav>
+</header>
+<main id="grid"></main>
+<p id="status" role="status"></p>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="logos.js"></script>
+<script src="app.js"></script>

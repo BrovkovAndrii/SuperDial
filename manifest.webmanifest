@@ -1,0 +1,12 @@
+{
+  "name": "SuperDial",
+  "short_name": "SuperDial",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#15171b",
+  "theme_color": "#1b1d22",
+  "icons": [
+    { "src": "icon192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
