@@ -50,7 +50,9 @@ async function load() {
   }
   const remote = await call(`${API}/${file.id}?alt=media`);
   if (!Array.isArray(remote.folders)) throw new Error('the file on Drive is not readable');
-  write('data', data = { folders: remote.folders, at: Date.now() });
+  // whose links these are; the list is shown even if Google does not tell
+  const user = await call('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(a => a.user.emailAddress, () => '');
+  write('data', data = { folders: remote.folders, at: Date.now(), user });
   problem = '';
   render();
 }
@@ -59,7 +61,8 @@ async function load() {
 let problem = ''; // stays on the screen until the next attempt
 const status = text => {
   if (text != null) problem = text;
-  $('status').textContent = problem || (data ? 'Updated: ' + new Date(data.at).toLocaleString('en-GB') : 'Sign in with the account you use in the extension');
+  $('status').textContent = problem || (data ? [data.user, 'Updated: ' + new Date(data.at).toLocaleString('en-GB'),
+    data.folders.some(f => [f, ...f.sub ?? []].some(b => b.sites.length)) ? '' : 'no links in this account'].filter(Boolean).join(' · ') : 'Sign in with the account you use in the extension');
   $('refresh').textContent = token() ? 'Refresh' : 'Sign in';
 };
 const byName = (a, b) => a.name.localeCompare(b.name);
@@ -140,6 +143,15 @@ function render() {
 
 $('search').oninput = render;
 $('icons').onclick = () => { write('siteIcons', siteIcons = !siteIcons); render(); };
+// another account: the Google window opens even while the current sign-in is still valid
+$('account').onclick = async () => {
+  try {
+    await signIn();
+    await load();
+  } catch (error) {
+    status('Failed: ' + error.message);
+  }
+};
 $('refresh').onclick = async () => {
   try {
     if (!token()) await signIn();
