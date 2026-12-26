@@ -99,11 +99,11 @@ function tile(site) {
   return a;
 }
 
-function section(title, sites) {
+function section(title, sites, ordered) {
   const part = el('section');
   if (title) part.append(el('h2', '', title));
   const list = el('div', 'tiles');
-  list.append(...[...sites].sort(byTitle).map(tile));
+  list.append(...(ordered ? sites : [...sites].sort(byTitle)).map(tile));
   part.append(list);
   return part;
 }
@@ -112,6 +112,9 @@ function render() {
   // folders hidden on the computer are not shown on the phone
   const folders = (data?.folders ?? []).filter(f => !f.hidden)
     .map(f => ({ ...f, sub: (f.sub ?? []).filter(c => !c.hidden) })).sort(byName);
+  // Favorites of the computer, in the order made there, as the first button
+  const favorites = folders.flatMap(f => [f, ...f.sub]).flatMap(box => box.sites).filter(s => s.fav).sort((a, b) => a.fav - b.fav);
+  if (favorites.length) folders.unshift({ name: '♥ Favorites', sites: favorites, sub: [], ordered: true });
   const open = folders.find(f => f.name === chosen) ?? folders[0];
   const words = $('search').value.toLowerCase().split(/\s+/).filter(Boolean);
   $('folders').replaceChildren(...folders.map(folder => {
@@ -128,7 +131,7 @@ function render() {
   let parts = [];
   if (words.length) {
     // search looks through every folder
-    for (const folder of folders) {
+    for (const folder of folders.filter(f => !f.ordered)) {
       for (const box of [folder, ...folder.sub ?? []]) {
         const found = box.sites.filter(s => words.every(w => `${s.title} ${s.url}`.toLowerCase().includes(w)));
         if (found.length) parts.push(section(box === folder ? folder.name : `${folder.name} › ${box.name}`, found));
@@ -136,7 +139,7 @@ function render() {
     }
     if (!parts.length) parts = [el('p', 'empty', 'Nothing found')];
   } else if (open) {
-    parts = [section('', open.sites), ...[...open.sub ?? []].sort(byName).map(child => section(child.name, child.sites))];
+    parts = [section('', open.sites, open.ordered), ...[...open.sub ?? []].sort(byName).map(child => section(child.name, child.sites))];
   }
   $('grid').replaceChildren(...parts);
   $('icons').classList.toggle('active', siteIcons);
