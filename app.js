@@ -29,7 +29,7 @@ function signIn() {
         resolve();
       },
       error_callback: error => reject(new Error(error.type)),
-    }).requestAccessToken({ prompt: '' });
+    }).requestAccessToken({ prompt: 'select_account' }); // the account must be the one the computer uses
   });
 }
 
@@ -44,16 +44,22 @@ async function load() {
   status('Loading…');
   const query = new URLSearchParams({ spaces: 'appDataFolder', q: "name='superdial-sync.json'", orderBy: 'createdTime', fields: 'files(id)' });
   const file = (await call(`${API}?${query}`)).files[0];
-  if (!file) return status('Nothing on Drive yet: connect Google Drive in the extension first, with the same account');
+  if (!file) {
+    localStorage.removeItem('token'); // the button offers to sign in again, with another account
+    return status('Nothing on Drive for this account. Tap Sign in and choose the account of Chrome on your computer');
+  }
   const remote = await call(`${API}/${file.id}?alt=media`);
   if (!Array.isArray(remote.folders)) throw new Error('the file on Drive is not readable');
   write('data', data = { folders: remote.folders, at: Date.now() });
+  problem = '';
   render();
 }
 
 /* ---------- page ---------- */
+let problem = ''; // stays on the screen until the next attempt
 const status = text => {
-  $('status').textContent = text ?? (data ? 'Updated: ' + new Date(data.at).toLocaleString('en-GB') : 'Sign in with the account you use in the extension');
+  if (text != null) problem = text;
+  $('status').textContent = problem || (data ? 'Updated: ' + new Date(data.at).toLocaleString('en-GB') : 'Sign in with the account you use in the extension');
   $('refresh').textContent = token() ? 'Refresh' : 'Sign in';
 };
 const byName = (a, b) => a.name.localeCompare(b.name);
