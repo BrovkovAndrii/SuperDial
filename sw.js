@@ -2,7 +2,8 @@
 const CACHE = 'superdial';
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(response => {
+  // no-cache: the browser asks GitHub whether the file has changed, every time
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(response => {
     const copy = response.clone();
     if (response.ok) e.waitUntil(caches.open(CACHE).then(cache => cache.put(e.request, copy)));
     return response;
