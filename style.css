@@ -1,6 +1,5 @@
-/* SuperDial for the phone: follows the light or dark theme of the system */
-:root { color-scheme: light dark; --bg: #f4f5f9; --card: #fff; --text: #1d1f24; --muted: #6b7080; --line: #dfe2ea; --accent: #bcdc1e; }
-@media (prefers-color-scheme: dark) { :root { --bg: #15171b; --card: #1f2228; --text: #e9ebf0; --muted: #969cab; --line: #30343d; } }
+/* SuperDial for the phone: always the light theme, whatever the system uses */
+:root { color-scheme: only light; --bg: #f4f5f9; --card: #fff; --text: #1d1f24; --muted: #6b7080; --line: #dfe2ea; --accent: #bcdc1e; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px system-ui, sans-serif; }
 header { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg); }
